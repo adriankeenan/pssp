@@ -87,5 +87,3 @@ dependencies, version numbers, etc.
 - `npm run build` after src changes so `dist/` stays current.
 - Never commit `node_modules` or `dist` churn unrelated to your change.
 - Make sure new/changed behavior has a colocated test.
-- Prefer the simplest change that solves the problem; don't add speculative
-  edge-case handling.
