@@ -74,6 +74,10 @@ Automatically-suffixed issue/PR numbers (`#1`) are fine to leave in.
 
 ### Body
 
+Don't hard-wrap Markdown text in PR bodies: GitHub renders each single newline
+as a line break, so wrapped paragraphs appear broken. Keep each paragraph on
+one source line for full-width rendering.
+
 # Summary
 1-3 sentences: the issue, what changed, and why (if you have that context).
 
