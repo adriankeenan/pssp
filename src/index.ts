@@ -98,7 +98,7 @@ async function main() {
         }
         const entries = buildEntries(base, songs.slice(0, FEED_LENGTH_MAX), PREWARM_NEXT);
         res.set('Content-Type', 'application/rss+xml; charset=utf-8');
-        res.send(buildFeed(base, feed.name, entries, undefined, IMG_SIZE_THUMB.width));
+        res.send(buildFeed(base, feed.name, entries, undefined, IMG_SIZE_THUMB));
     });
 
     app.get('/feed/playlist/:playlistId', async (req, res) => {
@@ -123,7 +123,7 @@ async function main() {
             ? `${base}/image/${encodeURIComponent(playlist.coverArt)}/cover.jpg`
             : undefined;
         res.set('Content-Type', 'application/rss+xml; charset=utf-8');
-        res.send(buildFeed(base, playlist.name, entries, coverUrl, IMG_SIZE_THUMB.width));
+        res.send(buildFeed(base, playlist.name, entries, coverUrl, IMG_SIZE_THUMB));
     });
 
     app.get('/feed/artist/:artistId', async (req, res) => {
@@ -146,16 +146,17 @@ async function main() {
         const entries = buildEntries(base, songs.slice(0, FEED_LENGTH_MAX), PREWARM_NEXT);
         const coverUrl = artist.coverArt ? `${base}/image/${encodeURIComponent(artist.coverArt)}/cover.jpg` : undefined;
         res.set('Content-Type', 'application/rss+xml; charset=utf-8');
-        res.send(buildFeed(base, artist.name, entries, coverUrl, IMG_SIZE_THUMB.width));
+        res.send(buildFeed(base, artist.name, entries, coverUrl, IMG_SIZE_THUMB));
     });
 
     app.get('/image/:imageId/:variant', async (req, res) => {
         const variant = stripExtension(req.params.variant, 'jpg');
-        const size = variant === 'thumb' ? IMG_SIZE_THUMB : variant === 'cover' ? IMG_SIZE_CHANNEL : null;
-        if (size === null) {
+        const px = variant === 'thumb' ? IMG_SIZE_THUMB : variant === 'cover' ? IMG_SIZE_CHANNEL : null;
+        if (px === null) {
             res.status(404).end();
             return;
         }
+        const size = { width: px, height: px };
         try {
             const jpeg = await getCoverJpeg(api, config, req.params.imageId, size);
             if (!jpeg) {
