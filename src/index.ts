@@ -13,6 +13,7 @@ import {
 } from './config.js';
 import { buildEntries, buildFeed } from './feed.js';
 import { buildIndex } from './html.js';
+import { getCoverJpeg } from './image.js';
 import { logger } from './logger.js';
 import { scrobbleOnce } from './scrobble.js';
 import { fetchTranscodedStream, prewarm, proxyStream } from './stream.js';
@@ -21,7 +22,6 @@ import {
     type Child,
     getArtistSongs,
     getArtists,
-    getCoverArt,
     getMostPlayedSongs,
     getPlaylistSongs,
     getPlaylists,
@@ -151,19 +151,20 @@ async function main() {
 
     app.get('/image/:imageId/:variant', async (req, res) => {
         const variant = stripExtension(req.params.variant, 'jpg');
-        const size = variant === 'thumb' ? IMG_SIZE_THUMB : variant === 'cover' ? IMG_SIZE_CHANNEL : null;
-        if (size === null) {
+        const px = variant === 'thumb' ? IMG_SIZE_THUMB : variant === 'cover' ? IMG_SIZE_CHANNEL : null;
+        if (px === null) {
             res.status(404).end();
             return;
         }
+        const size = { width: px, height: px };
         try {
-            const art = await getCoverArt(api, config, req.params.imageId, size);
-            if (!art) {
+            const jpeg = await getCoverJpeg(api, config, req.params.imageId, size);
+            if (!jpeg) {
                 res.status(404).end();
                 return;
             }
-            res.set('Content-Type', art.contentType);
-            res.send(art.buf);
+            res.set('Content-Type', 'image/jpeg');
+            res.send(jpeg);
         } catch {
             res.status(502).send('Subsonic server unreachable');
         }
