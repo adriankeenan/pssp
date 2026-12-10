@@ -33,7 +33,8 @@ interface FetchContext {
 export async function processImage(buf: Buffer, size: Size): Promise<Buffer> {
     const image = await Jimp.read(buf);
     image.scaleToFit({ w: size.width, h: size.height });
-    return image.getBuffer('image/jpeg');
+    // Force baseline (non-progressive) JPEG: the PSP's image renderer can't decode progressive JPEG.
+    return image.getBuffer('image/jpeg', { progressive: false });
 }
 
 const cache = new LRUCache<string, Buffer, FetchContext>({
