@@ -13,6 +13,7 @@ import {
 } from './config.js';
 import { buildEntries, buildFeed } from './feed.js';
 import { buildIndex } from './html.js';
+import { getCoverJpeg } from './image.js';
 import { logger } from './logger.js';
 import { scrobbleOnce } from './scrobble.js';
 import { fetchTranscodedStream, prewarm, proxyStream } from './stream.js';
@@ -21,7 +22,6 @@ import {
     type Child,
     getArtistSongs,
     getArtists,
-    getCoverArt,
     getMostPlayedSongs,
     getPlaylistSongs,
     getPlaylists,
@@ -98,7 +98,7 @@ async function main() {
         }
         const entries = buildEntries(base, songs.slice(0, FEED_LENGTH_MAX), PREWARM_NEXT);
         res.set('Content-Type', 'application/rss+xml; charset=utf-8');
-        res.send(buildFeed(base, feed.name, entries, undefined, IMG_SIZE_THUMB));
+        res.send(buildFeed(base, feed.name, entries, undefined, IMG_SIZE_THUMB.width));
     });
 
     app.get('/feed/playlist/:playlistId', async (req, res) => {
@@ -123,7 +123,7 @@ async function main() {
             ? `${base}/image/${encodeURIComponent(playlist.coverArt)}/cover.jpg`
             : undefined;
         res.set('Content-Type', 'application/rss+xml; charset=utf-8');
-        res.send(buildFeed(base, playlist.name, entries, coverUrl, IMG_SIZE_THUMB));
+        res.send(buildFeed(base, playlist.name, entries, coverUrl, IMG_SIZE_THUMB.width));
     });
 
     app.get('/feed/artist/:artistId', async (req, res) => {
@@ -146,7 +146,7 @@ async function main() {
         const entries = buildEntries(base, songs.slice(0, FEED_LENGTH_MAX), PREWARM_NEXT);
         const coverUrl = artist.coverArt ? `${base}/image/${encodeURIComponent(artist.coverArt)}/cover.jpg` : undefined;
         res.set('Content-Type', 'application/rss+xml; charset=utf-8');
-        res.send(buildFeed(base, artist.name, entries, coverUrl, IMG_SIZE_THUMB));
+        res.send(buildFeed(base, artist.name, entries, coverUrl, IMG_SIZE_THUMB.width));
     });
 
     app.get('/image/:imageId/:variant', async (req, res) => {
@@ -157,13 +157,13 @@ async function main() {
             return;
         }
         try {
-            const art = await getCoverArt(api, config, req.params.imageId, size);
-            if (!art) {
+            const jpeg = await getCoverJpeg(api, config, req.params.imageId, size);
+            if (!jpeg) {
                 res.status(404).end();
                 return;
             }
-            res.set('Content-Type', art.contentType);
-            res.send(art.buf);
+            res.set('Content-Type', 'image/jpeg');
+            res.send(jpeg);
         } catch {
             res.status(502).send('Subsonic server unreachable');
         }

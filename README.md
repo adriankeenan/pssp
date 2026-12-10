@@ -104,8 +104,8 @@ ENV vars:
   requires downloading in full before playing on PSP.
 - So save on network requests, album art for each track is returned based on the album ID rather than the song ID. This
   may not be compatible with all subsonic implementations.
-- It is assumed that all artwork is in JPEG format. Newer formats such as webp are not compatible and no conversion
-  is applied.
+- All artwork is converted to JPEG on the server and resized to the requested dimensions (preserving aspect ratio), so
+  non-JPEG formats such as PNG or webp are served correctly to the PSP. Converted images are cached.
 - Scrobbling, if enabled, scrobbles immediately on playback start, since the requests made by the PSP give no indication
   of playback position. Scrobbling tracks is debounced for 3 minutes to prevent additional requests triggering
   scrobbles. This is tracked in memory only!
