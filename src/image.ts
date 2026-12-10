@@ -1,7 +1,14 @@
+import { createJimp } from '@jimp/core';
+import webp from '@jimp/wasm-webp';
+import { defaultFormats, defaultPlugins } from 'jimp';
 import { LRUCache } from 'lru-cache';
-import { Jimp } from './jimp.js';
 import type { SubsonicAPI, SubsonicConfig } from './subsonic.js';
 import { getCoverArt } from './subsonic.js';
+
+export const Jimp = createJimp({
+    formats: [...defaultFormats, webp],
+    plugins: defaultPlugins,
+});
 
 export interface Size {
     width: number;

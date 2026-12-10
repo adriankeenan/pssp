@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { FetchArt } from './image.js';
-import { getCoverJpeg, processImage } from './image.js';
-import { Jimp } from './jimp.js';
+import { getCoverJpeg, Jimp, processImage } from './image.js';
 import type { SubsonicAPI, SubsonicConfig } from './subsonic.js';
 
 const CONFIG = {
