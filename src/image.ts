@@ -1,5 +1,5 @@
-import { Jimp } from 'jimp';
 import { LRUCache } from 'lru-cache';
+import { Jimp } from './jimp.js';
 import type { SubsonicAPI, SubsonicConfig } from './subsonic.js';
 import { getCoverArt } from './subsonic.js';
 

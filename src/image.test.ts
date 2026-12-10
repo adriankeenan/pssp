@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Jimp } from 'jimp';
 import type { FetchArt } from './image.js';
 import { getCoverJpeg, processImage } from './image.js';
+import { Jimp } from './jimp.js';
 import type { SubsonicAPI, SubsonicConfig } from './subsonic.js';
 
 const CONFIG = {
@@ -39,6 +39,14 @@ test('processImage respects aspect ratio within the target box', async () => {
 test('processImage fits a square source into a tall target', async () => {
     const jpeg = await processImage(await makePng(100, 100), { width: 50, height: 100 });
     assert.deepEqual(await dimsOf(jpeg), { width: 50, height: 50 });
+});
+
+test('processImage converts webp to jpeg', async () => {
+    const src = new Jimp({ width: 200, height: 100 });
+    const webp = await src.getBuffer('image/webp');
+    const jpeg = await processImage(webp, { width: 120, height: 120 });
+    assert.deepEqual(jpeg.subarray(0, 3), Buffer.from([0xff, 0xd8, 0xff]));
+    assert.deepEqual(await dimsOf(jpeg), { width: 120, height: 60 });
 });
 
 test('getCoverJpeg returns null when there is no art', async () => {
